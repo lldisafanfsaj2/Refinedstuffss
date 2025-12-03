@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Refind Stuff</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+:root{
+    --c-purple-main:#cba3ff;
+    --c-purple-soft:#b985ff;
+    --c-purple-strong:#f0d4ff;
+    --c-bg:#050617;
+    --c-white:#f4f7fc;
+    --c-muted:#a6b1c9;
+    --font-main:"Inter",system-ui,sans-serif;
+}
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+body{
+    font-family:var(--font-main);
+    color:var(--c-white);
+    background-color:var(--c-bg);
+    overflow-x:hidden;
+    min-height:100vh;
+    position:relative;
+}
+#loader{
+    position:fixed;
+    inset:0;
+    background:#02010a;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+}
+.loader-ring{
+    width:70px;
+    height:70px;
+    border-radius:50%;
+    border:6px solid var(--c-purple-soft);
+    border-top-color:#ff66e6;
+    animation:spin 1s linear infinite;
+}
+#loader p{
+    margin-top:16px;
+    font-size:1.2rem;
+    text-shadow:0 0 14px var(--c-purple-soft);
+}
+@keyframes spin{
+    from{transform:rotate(0);}
+    to{transform:rotate(360deg);}
+}
+
+.bg-animation{
+    position:fixed;
+    inset:0;
+    z-index:-3;
+    overflow:hidden;
+    background:radial-gradient(circle at 20% 20%,rgba(203,163,255,0.35),transparent 60%),radial-gradient(circle at 80% 70%,rgba(255,102,230,0.35),transparent 60%),var(--c-bg);
+}
+.blob{
+    position:absolute;
+    width:55vw;
+    height:55vw;
+    top:50%;
+    margin-top:-27.5vw;
+    margin-left:-27.5vw;
+    filter:blur(90px);
+    opacity:0.8;
+    animation:float 18s infinite ease-in-out alternate;
+}
+.blob-1{
+    left:20%;
+    background:radial-gradient(circle,rgba(203,163,255,0.9) 0%,transparent 70%);
+}
+.blob-2{
+    left:80%;
+    background:radial-gradient(circle,rgba(255,132,255,0.9) 0%,transparent 70%);
+    animation-delay:-6s;
+}
+@keyframes float{
+    0%{transform:translate(0,0) scale(1);}
+    50%{transform:translate(30px,50px) scale(1.08);}
+    100%{transform:translate(-20px,-30px) scale(0.96);}
+}
+
+#particle-canvas{
+    position:fixed;
+    inset:0;
+    z-index:-1;
+    pointer-events:none;
+}
+
+.top-dock{
+    position:fixed;
+    top:40px;
+    left:50%;
+    transform:translateX(-50%);
+    padding:8px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    background:rgba(10,10,30,0.85);
+    backdrop-filter:blur(20px);
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,0.12);
+    box-shadow:0 14px 40px rgba(203,163,255,0.45);
+    z-index:1000;
+}
+.top-dock a{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    color:var(--c-muted);
+    font-size:0.98rem;
+    padding:10px 16px;
+    text-decoration:none;
+    border-radius:14px;
+    transition:0.25s;
+}
+.top-dock a i{
+    font-size:1.1rem;
+}
+.top-dock a span{
+    display:inline-block;
+}
+.top-dock a:hover{
+    background:rgba(255,255,255,0.08);
+    color:var(--c-white);
+}
+.top-dock a.active{
+    background:linear-gradient(135deg,var(--c-purple-soft),#ff66e6);
+    color:var(--c-bg);
+    font-weight:700;
+    box-shadow:0 0 20px rgba(203,163,255,0.7);
+}
+
+.user-menu{
+    position:fixed;
+    top:40px;
+    right:30px;
+    z-index:1100;
+}
+.user-icon{
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    cursor:pointer;
+    box-shadow:0 0 14px var(--c-purple-soft),0 0 26px #ff66e6;
+    object-fit:cover;
+    transition:0.2s;
+}
+.user-icon:hover{
+    transform:scale(1.08);
+    box-shadow:0 0 18px var(--c-purple-soft),0 0 32px #ff66e6;
+}
+.user-dropdown{
+    position:absolute;
+    top:52px;
+    right:0;
+    width:190px;
+    padding:8px;
+    display:none;
+    flex-direction:column;
+    background:rgba(10,10,26,0.97);
+    backdrop-filter:blur(18px);
+    border-radius:18px;
+    border:1px solid var(--c-purple-soft);
+    box-shadow:0 0 26px rgba(203,163,255,0.75);
+}
+.user-dropdown.show{
+    display:flex;
+}
+.user-dropdown a{
+    padding:9px 10px;
+    border-radius:10px;
+    color:var(--c-white);
+    text-decoration:none;
+    font-size:0.9rem;
+    transition:0.2s;
+}
+.user-dropdown a:hover{
+    background:rgba(203,163,255,0.2);
+}
+.dropdown-btn{
+    margin-top:6px;
+    width:100%;
+    padding:9px 10px;
+    border-radius:10px;
+    border:1px solid rgba(255,255,255,0.12);
+    background:rgba(12,12,30,0.98);
+    color:var(--c-white);
+    cursor:pointer;
+    text-align:left;
+    font-size:0.9rem;
+}
+.dropdown-sub{
+    margin-top:6px;
+    display:none;
+    flex-direction:column;
+    gap:4px;
+    background:rgba(6,6,18,0.96);
+    padding:8px;
+    border-radius:10px;
+    border:1px solid rgba(255,255,255,0.12);
+}
+.dropdown-sub.show{
+    display:flex;
+}
+.fav-item{
+    padding:4px 4px;
+    cursor:pointer;
+    font-size:0.88rem;
+}
+.fav-item:hover{
+    color:#ffd700;
+}
+
+.page{
+    display:none;
+    min-height:100vh;
+    padding-top:150px;
+    padding-bottom:80px;
+    text-align:center;
+}
+.page.active{
+    display:block;
+}
+.page h1{
+    font-size:clamp(3rem,6vw,4.3rem);
+    font-weight:800;
+    letter-spacing:-2px;
+    margin-bottom:8px;
+    background:linear-gradient(135deg,var(--c-purple-strong),#ffb3ff);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 0 25px rgba(203,163,255,0.6));
+}
+
+.slide-text{
+    margin-top:4px;
+    font-size:1.05rem;
+    color:var(--c-muted);
+    min-height:1.4em;
+    transition:0.3s;
+}
+
+.main-content-center{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+}
+
+.shortcut-container{
+    margin-top:30px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:20px;
+}
+.shortcut-box{
+    width:fit-content;
+    max-width:95vw;
+    background:rgba(16,16,40,0.6);
+    backdrop-filter:blur(26px);
+    border-radius:32px;
+    border:1px solid rgba(255,255,255,0.12);
+    box-shadow:0 0 28px rgba(203,163,255,0.6);
+    padding:26px 26px 22px;
+}
+.shortcut-grid{
+    display:flex;
+    flex-wrap:wrap;
+    gap:18px;
+    justify-content:center;
+    align-items:center;
+    overflow:visible;
+}
+.shortcut-card{
+    position:relative;
+    width:140px;
+    height:140px;
+    flex-shrink:0;
+    border-radius:24px;
+    background:rgba(26,24,54,0.9);
+    border:1px solid rgba(255,255,255,0.16);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    text-decoration:none;
+    color:var(--c-white);
+    transition:transform 0.25s cubic-bezier(0.175,0.885,0.32,1.275),box-shadow 0.25s,border-color 0.25s,background 0.25s;
+    box-shadow:0 10px 26px rgba(203,163,255,0.4);
+}
+.shortcut-card:hover{
+    transform:translateY(-10px) scale(1.05);
+    background:rgba(36,30,74,0.96);
+    border-color:rgba(255,255,255,0.3);
+    box-shadow:0 18px 40px rgba(255,179,255,0.75);
+    z-index:5;
+}
+.shortcut-icon{
+    font-size:2.3rem;
+    margin-bottom:10px;
+    background:linear-gradient(135deg,var(--c-purple-main),#ff66e6);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 0 14px rgba(203,163,255,0.7));
+}
+.shortcut-name{
+    font-size:0.9rem;
+    color:var(--c-muted);
+    letter-spacing:0.4px;
+}
+.shortcut-card:hover .shortcut-name{
+    color:var(--c-white);
+}
+.edit-shortcut-btn{
+    position:absolute;
+    top:9px;
+    right:9px;
+    width:26px;
+    height:26px;
+    border-radius:999px;
+    border:none;
+    background:rgba(255,255,255,0.16);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--c-white);
+    font-size:0.75rem;
+    cursor:pointer;
+    opacity:0;
+    transform:translateY(5px);
+    transition:0.25s;
+    z-index:10;
+}
+.shortcut-card:hover .edit-shortcut-btn{
+    opacity:1;
+    transform:translateY(0);
+}
+.edit-shortcut-btn:hover{
+    background:#ff4b8a;
+}
+
+.feedback-box{
+    margin:30px auto 0;
+    padding:24px 22px;
+    width:clamp(320px,80%,520px);
+    background:rgba(16,16,40,0.95);
+    border-radius:22px;
+    border:1px solid rgba(255,255,255,0.14);
+    backdrop-filter:blur(22px);
+    box-shadow:0 0 26px rgba(203,163,255,0.7);
+    text-align:left;
+}
+.feedback-box h2{
+    text-align:center;
+    font-size:1.7rem;
+    margin-bottom:4px;
+}
+.subtitle{
+    text-align:center;
+    color:var(--c-muted);
+    margin-bottom:14px;
+}
+.feedback-box label{
+    display:block;
+    margin-top:10px;
+    font-size:0.92rem;
+}
+.feedback-box input,
+.feedback-box textarea{
+    margin-top:6px;
+    width:100%;
+    padding:10px 12px;
+    border-radius:12px;
+    border:1px solid rgba(255,255,255,0.18);
+    background:rgba(6,6,18,0.96);
+    color:var(--c-white);
+    font-size:0.95rem;
+}
+.feedback-box textarea{
+    min-height:100px;
+    resize:none;
+}
+.fb-select{
+    display:flex;
+    gap:10px;
+    margin-top:8px;
+}
+.fb-option{
+    flex:1;
+    padding:9px 10px;
+    border-radius:12px;
+    border:1px solid rgba(255,255,255,0.18);
+    background:rgba(10,10,26,0.96);
+    cursor:pointer;
+    font-size:0.9rem;
+    color:var(--c-white);
+    text-shadow:0 0 10px rgba(203,163,255,0.9);
+}
+.fb-option.active{
+    border-color:var(--c-purple-soft);
+    box-shadow:0 0 16px rgba(203,163,255,0.85);
+}
+.fb-stars{
+    margin-top:8px;
+    text-align:center;
+    font-size:1.7rem;
+    cursor:pointer;
+}
+.fb-stars span{
+    padding:0 2px;
+}
+.fb-submit{
+    margin-top:18px;
+    width:100%;
+    padding:11px;
+    border-radius:12px;
+    border:none;
+    cursor:pointer;
+    font-size:1rem;
+    background:linear-gradient(135deg,var(--c-purple-soft),#ff66e6);
+    color:var(--c-bg);
+    box-shadow:0 0 22px rgba(203,163,255,0.9);
+    transition:0.25s;
+}
+.fb-submit:hover{
+    transform:translateY(-2px);
+    box-shadow:0 0 30px rgba(255,153,255,0.95);
+}
+
+.search-box{
+    margin:20px 0 8px;
+    display:flex;
+    justify-content:center;
+}
+.search-wrapper{
+    position:relative;
+    width:350px;
+    max-width:90vw;
+}
+.search-icon{
+    position:absolute;
+    left:16px;
+    top:50%;
+    transform:translateY(-50%);
+    font-size:1.05rem;
+    color:#e4d3ff;
+    opacity:0.9;
+}
+.search-input{
+    width:100%;
+    padding:12px 18px 12px 46px;
+    border-radius:16px;
+    border:1px solid rgba(203,163,255,0.6);
+    background:rgba(20,18,46,0.7);
+    backdrop-filter:blur(18px);
+    color:var(--c-white);
+    font-size:0.98rem;
+    box-shadow:inset 0 0 8px rgba(203,163,255,0.6),0 0 14px rgba(203,163,255,0.6);
+    transition:0.25s;
+}
+.search-input:focus{
+    outline:none;
+    border-color:var(--c-purple-strong);
+    box-shadow:inset 0 0 14px rgba(240,212,255,0.9),0 0 24px rgba(240,212,255,0.9);
+}
+
+.sort-box{
+    display:flex;
+    justify-content:flex-end;
+    width:94%;
+    max-width:1200px;
+    margin:10px auto 0;
+}
+#sortSelect{
+    padding:8px 12px;
+    border-radius:12px;
+    border:1px solid rgba(203,163,255,0.7);
+    background:rgba(20,18,46,0.8);
+    color:var(--c-white);
+    box-shadow:0 0 16px rgba(203,163,255,0.7);
+}
+
+.games-grid{
+    width:94%;
+    max-width:1200px;
+    margin:24px auto 0;
+    display:grid;
+    gap:18px;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+}
+.game-card{
+    position:relative;
+    width:100%;
+    height:220px;
+    border-radius:20px;
+    overflow:hidden;
+    cursor:pointer;
+    background:rgba(18,16,40,0.9);
+    border:1px solid var(--c-purple-soft);
+    box-shadow:0 0 20px rgba(203,163,255,0.8);
+    transition:0.25s;
+}
+.game-card:hover{
+    transform:translateY(-8px) scale(1.03);
+    box-shadow:0 0 28px rgba(255,179,255,0.9);
+    z-index:4;
+}
+.game-card img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    filter:brightness(0.9);
+}
+.game-title{
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:0;
+    padding:8px 10px;
+    font-size:0.98rem;
+    text-align:center;
+    background:linear-gradient(to top,rgba(0,0,0,0.9),transparent);
+}
+.game-card.random{
+    border:1px solid #ffd54a;
+    box-shadow:0 0 24px rgba(255,213,74,0.9);
+}
+.fav-star{
+    position:absolute;
+    top:6px;
+    right:6px;
+    font-size:22px;
+    cursor:pointer;
+    opacity:0.75;
+    transition:0.2s;
+    user-select:none;
+}
+.fav-star.active{
+    color:#ffd700;
+    opacity:1;
+    text-shadow:0 0 10px #ffd700;
+}
+.fav-star:hover{
+    transform:scale(1.15);
+}
+
+.about-box{
+    margin:24px auto 0;
+    padding:22px 20px;
+    width:clamp(320px,80%,720px);
+    background:rgba(18,16,40,0.95);
+    border-radius:22px;
+    border:1px solid rgba(255,255,255,0.16);
+    backdrop-filter:blur(22px);
+    box-shadow:0 0 28px rgba(203,163,255,0.9);
+    text-align:left;
+    line-height:1.45;
+    font-size:1.02rem;
+}
+
+.settings-box{
+    margin:26px auto 0;
+    padding:20px;
+    width:clamp(260px,80%,420px);
+    background:rgba(18,16,40,0.95);
+    border-radius:20px;
+    border:1px solid rgba(255,255,255,0.16);
+    backdrop-filter:blur(22px);
+    box-shadow:0 0 26px rgba(203,163,255,0.9);
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+.settings-btn,
+.action-btn{
+    padding:10px 16px;
+    border-radius:14px;
+    border:1px solid var(--c-purple-soft);
+    background:rgba(10,10,30,0.98);
+    color:var(--c-white);
+    cursor:pointer;
+    font-size:0.95rem;
+    box-shadow:0 0 18px rgba(203,163,255,0.8);
+    transition:0.25s;
+}
+.settings-btn:hover,
+.action-btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 0 26px rgba(255,179,255,0.95);
+}
+
+.player-wrapper{
+    width:80vw;
+    max-width:1100px;
+    height:65vh;
+    margin:20px auto 0;
+    border-radius:22px;
+    overflow:hidden;
+    border:1px solid var(--c-purple-soft);
+    box-shadow:0 0 26px rgba(203,163,255,0.9);
+}
+#gameFrame{
+    width:100%;
+    height:100%;
+    border:none;
+}
+.action-row{
+    margin-top:14px;
+    display:flex;
+    justify-content:center;
+    gap:12px;
+}
+
+.partner-wrap{
+    margin-top:26px;
+    display:flex;
+    justify-content:center;
+}
+
+.status-widgets-bottom{
+    position:fixed;
+    right:20px;
+    bottom:22px;
+    padding:10px 18px;
+    display:flex;
+    gap:16px;
+    align-items:center;
+    background:rgba(10,10,30,0.9);
+    backdrop-filter:blur(18px);
+    border-radius:20px;
+    border:1px solid rgba(255,255,255,0.14);
+    box-shadow:0 12px 32px rgba(203,163,255,0.6);
+    font-size:0.88rem;
+    color:var(--c-muted);
+    z-index:950;
+    transition:0.25s;
+}
+.status-widgets-bottom:hover{
+    transform:translateY(-3px);
+}
+.status-widget{
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+#timeDisplay{
+    font-weight:700;
+    color:var(--c-white);
+}
+
+.discord-widget-bottom{
+    position:fixed;
+    left:20px;
+    bottom:22px;
+    z-index:950;
+}
+.discord-widget-bottom a{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 18px;
+    background:rgba(10,10,30,0.9);
+    backdrop-filter:blur(18px);
+    border-radius:20px;
+    border:1px solid rgba(255,255,255,0.14);
+    box-shadow:0 12px 32px rgba(203,163,255,0.6);
+    color:var(--c-muted);
+    text-decoration:none;
+    font-size:0.9rem;
+    transition:0.25s;
+}
+.discord-widget-bottom a:hover{
+    transform:translateY(-4px);
+    color:var(--c-white);
+    border-color:rgba(255,255,255,0.26);
+    box-shadow:0 16px 40px rgba(255,179,255,0.9);
+}
+.discord-widget-bottom i{
+    font-size:1.2rem;
+    color:#a8b4ff;
+}
+
+.modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.8);
+    backdrop-filter:blur(12px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    opacity:0;
+    pointer-events:none;
+    z-index:1200;
+    transition:0.3s;
+}
+.modal-overlay.visible{
+    opacity:1;
+    pointer-events:auto;
+}
+.modal-content{
+    background:rgba(14,14,34,0.98);
+    border-radius:28px;
+    border:1px solid rgba(255,255,255,0.16);
+    box-shadow:0 26px 50px rgba(0,0,0,0.75);
+    padding:24px 22px 20px;
+    width:90%;
+    max-width:820px;
+    max-height:80vh;
+    display:flex;
+    flex-direction:column;
+    transform:scale(0.92) translateY(18px);
+    transition:0.35s cubic-bezier(0.175,0.885,0.32,1.275);
+}
+.modal-overlay.visible .modal-content{
+    transform:scale(1) translateY(0);
+}
+.modal-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:14px;
+    padding-bottom:10px;
+    border-bottom:1px solid rgba(255,255,255,0.12);
+}
+.modal-title{
+    margin:0;
+    font-size:1.4rem;
+    font-weight:700;
+    background:linear-gradient(135deg,var(--c-purple-main),#ff66e6);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+.modal-close-btn{
+    width:40px;
+    height:40px;
+    border-radius:999px;
+    border:none;
+    background:transparent;
+    color:var(--c-muted);
+    cursor:pointer;
+    font-size:1.4rem;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:0.25s;
+}
+.modal-close-btn:hover{
+    background:rgba(255,255,255,0.12);
+    color:var(--c-white);
+    transform:rotate(90deg);
+}
+.modal-tabs{
+    display:flex;
+    gap:10px;
+    margin-bottom:14px;
+    overflow-x:auto;
+    padding-bottom:4px;
+}
+.modal-tab-btn{
+    border:none;
+    padding:8px 14px;
+    border-radius:12px;
+    background:rgba(255,255,255,0.06);
+    color:var(--c-muted);
+    font-size:0.95rem;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:0.25s;
+}
+.modal-tab-btn:hover{
+    background:rgba(255,255,255,0.12);
+    color:var(--c-white);
+}
+.modal-tab-btn.active{
+    background:linear-gradient(135deg,var(--c-purple-main),#ff66e6);
+    color:var(--c-bg);
+    box-shadow:0 0 20px rgba(203,163,255,0.75);
+    font-weight:600;
+}
+.modal-body{
+    flex-grow:1;
+    overflow-y:auto;
+    padding:8px 4px;
+}
+.tab-pane{
+    display:none;
+    grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+    gap:16px;
+}
+.tab-pane.active{
+    display:grid;
+}
+.shortcut-item{
+    background:rgba(0,0,0,0.3);
+    border-radius:18px;
+    border:1px solid rgba(255,255,255,0.12);
+    padding:16px 10px 12px;
+    text-align:center;
+    transition:0.2s;
+}
+.shortcut-item .icon{
+    font-size:1.9rem;
+    margin-bottom:10px;
+    background:linear-gradient(135deg,var(--c-purple-main),#ff66e6);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+.shortcut-item .name{
+    display:block;
+    font-size:0.9rem;
+    color:var(--c-muted);
+    margin-bottom:10px;
+}
+.shortcut-item:hover{
+    transform:translateY(-4px);
+    background:rgba(0,0,0,0.5);
+}
+.add-shortcut-btn{
+    border-radius:10px;
+    border:1px solid var(--c-purple-main);
+    background:transparent;
+    color:var(--c-purple-main);
+    padding:6px 10px;
+    width:100%;
+    cursor:pointer;
+    font-size:0.84rem;
+    font-weight:600;
+    transition:0.25s;
+}
+.add-shortcut-btn:hover{
+    background:var(--c-purple-main);
+    color:var(--c-bg);
+    box-shadow:0 0 18px rgba(203,163,255,0.8);
+}
+
+.toast-warning{
+    position:fixed;
+    top:30px;
+    right:30px;
+    background:rgba(255,120,180,0.16);
+    backdrop-filter:blur(15px);
+    color:#ff88c0;
+    padding:12px 20px;
+    border-radius:18px;
+    border:1px solid rgba(255,120,180,0.5);
+    box-shadow:0 10px 30px rgba(0,0,0,0.4);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:0.9rem;
+    font-weight:600;
+    z-index:1300;
+    transform:translateX(200%);
+    transition:0.45s cubic-bezier(0.68,-0.55,0.27,1.55);
+}
+.toast-warning.show{
+    transform:translateX(0);
+}
+
+.context-menu{
+    position:fixed;
+    display:none;
+    flex-direction:column;
+    padding:6px;
+    background:rgba(18,20,40,0.96);
+    backdrop-filter:blur(14px);
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,0.14);
+    box-shadow:0 14px 36px rgba(0,0,0,0.7);
+    z-index:1250;
+}
+.context-menu-btn{
+    border:none;
+    background:transparent;
+    color:var(--c-muted);
+    padding:8px 12px;
+    border-radius:10px;
+    text-align:left;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:0.9rem;
+    transition:0.2s;
+}
+.context-menu-btn:hover{
+    background:rgba(255,255,255,0.12);
+    color:var(--c-white);
+}
+.context-menu-btn .fa-trash-can{
+    color:#ff5c7a;
+}
+
+@media(max-width:768px){
+    .top-dock{
+        padding:6px 10px;
+        gap:4px;
+    }
+    .top-dock a span{
+        display:none;
+    }
+    .page h1{
+        font-size:2.6rem;
+    }
+    .shortcut-card{
+        width:120px;
+        height:120px;
+    }
+    .shortcut-icon{
+        font-size:2rem;
+    }
+}
+</style>
+</head>
+<body>
+
+<div id="loader">
+    <div class="loader-ring"></div>
+    <p>I lowk need discord members</p>
+</div>
+
+<canvas id="particle-canvas"></canvas>
+<div class="bg-animation">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+</div>
+
+<nav class="top-dock">
+    <a href="#home" id="nav-home" class="active"><i class="fa-solid fa-house"></i><span>Home</span></a>
+    <a href="#games" id="nav-games"><i class="fa-solid fa-gamepad"></i><span>Games</span></a>
+    <a href="#favs" id="nav-favs"><i class="fa-solid fa-star"></i><span>Favs</span></a>
+    <a href="#about" id="nav-about"><i class="fa-solid fa-circle-info"></i><span>About</span></a>
+    <a href="#settings" id="nav-settings"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+</nav>
+
+<div class="user-menu">
+    <img src="user.png" class="user-icon" draggable="false">
+    <div class="user-dropdown">
+        <a href="#games">Go to Games</a>
+        <a href="#favs">Favorite Games</a>
+        <a href="#home">Support</a>
+        <button class="dropdown-btn" id="favToggle">⭐ Favorite Games</button>
+        <div id="favoriteDropdown" class="dropdown-sub">
+            <div id="favoriteList">No favorites yet</div>
+        </div>
+    </div>
+</div>
+
+<div id="home" class="page active">
+    <div class="main-content-center">
+        <h1>Refind Stuff</h1>
+        <div id="slideText" class="slide-text"></div>
+
+        <div class="shortcut-container">
+            <div class="shortcut-box">
+                <div class="shortcut-grid" id="shortcutGrid">
+                    <div class="shortcut-card" id="addShortcutCard">
+                        <button class="edit-shortcut-btn"><i class="fa-solid fa-plus"></i></button>
+                        <div class="shortcut-icon"><i class="fa-solid fa-plus"></i></div>
+                        <div class="shortcut-name">Add Shortcut</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="feedback-box" id="feedbackBox">
+            <h2>Share Your Thoughts</h2>
+            <p class="subtitle">Tell me anything — feedback, ideas, game requests.</p>
+
+            <label>1. Enter Your Email</label>
+            <input type="email" id="fb-email" placeholder="you@example.com">
+
+            <label>2. Type</label>
+            <div class="fb-select">
+                <button id="fb-feedback" class="fb-option active">Feedback</button>
+                <button id="fb-request" class="fb-option">Game Request</button>
+            </div>
+
+            <label>3. Your Message</label>
+            <textarea id="fb-msg" placeholder="Tell me what you think..."></textarea>
+
+            <label>4. Rate this website</label>
+            <div class="fb-stars" id="fb-stars"></div>
+
+            <button class="fb-submit" onclick="sendFeedback()">Submit Feedback</button>
+        </div>
+    </div>
+</div>
+
+<div id="games" class="page">
+    <h1>Games</h1>
+
+    <div class="search-box">
+        <div class="search-wrapper">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input class="search-input" id="gameSearch" placeholder="Search games..." oninput="filterGames()">
+        </div>
+    </div>
+
+    <div class="sort-box">
+        <select id="sortSelect" onchange="sortGames()">
+            <option value="default">Default</option>
+            <option value="atoz">A → Z</option>
+            <option value="ztoa">Z → A</option>
+        </select>
+    </div>
+
+    <div class="games-grid" id="gameGrid">
+        <div class="game-card random" onclick="randomGame()">
+            <img src="random.gif" alt="Random Game">
+            <div class="game-title">Random Game</div>
+        </div>
+
+        <div class="game-card" data-title="retro bowl" onclick="openGame('Retrobowl.html')">
+            <img src="retro_bowl_logo.png">
+            <div class="game-title">Retro Bowl</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="cookie clicker" onclick="openGame('cookieclicker.html')">
+            <img src="cookie.png">
+            <div class="game-title">Cookie Clicker</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="slope" onclick="openGame('Slope.html')">
+            <img src="Slope.png">
+            <div class="game-title">Slope</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="granny" onclick="openGame('granny.html')">
+            <img src="granny.png">
+            <div class="game-title">Granny</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="blood money" onclick="openGame('Bloodmoney.html')">
+            <img src="Bloodmoney.png">
+            <div class="game-title">Bloodmoney</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="burrito" onclick="openGame('burrito.html')">
+            <img src="burrito.png">
+            <div class="game-title">Burrito</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="crazy cattle 3d" onclick="openGame('Crazycattle3d.html')">
+            <img src="Crazycattle3d.png">
+            <div class="game-title">Crazy Cattle 3D</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="baldis basics" onclick="openGame('Baldi1.html')">
+            <img src="baldi1.png">
+            <div class="game-title">Baldis Basics</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="baldis basics classic remastered" onclick="openGame('Baldi2.html')">
+            <img src="baldi2.png">
+            <div class="game-title">Baldis Basics Classic Remastered</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="baldis basics plus" onclick="openGame('Baldi3.html')">
+            <img src="baldi3.png">
+            <div class="game-title">Baldis Basics Plus</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="basketrandom" onclick="openGame('Basketrandom.html')">
+            <img src="Basketrandom.png">
+            <div class="game-title">Basketrandom</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="boxingrandom" onclick="openGame('Boxingrandom.html')">
+            <img src="Boxingrandom.png">
+            <div class="game-title">Boxing Random</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="basketbros" onclick="openGame('Basketbros.html')">
+            <img src="Basketbros.png">
+            <div class="game-title">Basketbros</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="footballbros" onclick="openGame('Footballbros.html')">
+            <img src="Footballbros.png">
+            <div class="game-title">Footballbros</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="ultrakill" onclick="openGame('ultrakill.html')">
+            <img src="ultrakill.png">
+            <div class="game-title">Ultrakill</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="minecraft" onclick="openGame('Minecraft.html')">
+            <img src="Minecraft.png">
+            <div class="game-title">Minecraft</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="brotato" onclick="openGame('Brotato.html')">
+            <img src="Brotato.png">
+            <div class="game-title">Brotato</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="capybaraclicker" onclick="openGame('Capybaraclicker.html')">
+            <img src="Capybaraclicker.png">
+            <div class="game-title">Capybara Clicker</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="blockblast" onclick="openGame('Blockblast.html')">
+            <img src="Blockblast.png">
+            <div class="game-title">Block Blast</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="ovo" onclick="openGame('OVO.html')">
+            <img src="OVO.png">
+            <div class="game-title">OvO</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="ovo 2" onclick="openGame('OvO 2.html')">
+            <img src="Ovo 2.png">
+            <div class="game-title">OvO 2</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="ovo 3" onclick="openGame('oVo3.html')">
+            <img src="oVo3.png">
+            <div class="game-title">OvO 3</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="idle breakout" onclick="openGame('idlr.html')">
+            <img src="idlr.png">
+            <div class="game-title">Idle Breakout</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="idle miner empire" onclick="openGame('Idleminer.html')">
+            <img src="Idleminer.png">
+            <div class="game-title">Idle Miner Empire</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="bad monday simulator" onclick="openGame('Badmondaysim.html')">
+            <img src="Badmondaysim.png">
+            <div class="game-title">Bad Time Simulator</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="ragdoll hit" onclick="openGame('Ragdollhit.html')">
+            <img src="Ragdollhit.png">
+            <div class="game-title">Ragdoll Hit</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="cluster rush" onclick="openGame('Cluster.html')">
+            <img src="Cluster.png">
+            <div class="game-title">Cluster Rush</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="hollow knight" onclick="openGame('Hollowknight.html')">
+            <img src="Hollowknight.png">
+            <div class="game-title">Hollow knight</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="granny 2" onclick="openGame('Granny2.html')">
+            <img src="Granny2.png">
+            <div class="game-title">Granny 2</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="granny 3" onclick="openGame('Granny3.html')">
+            <img src="Granny3.png">
+            <div class="game-title">Granny 3</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="geometry dash" onclick="openGame('Geometry dash.html')">
+            <img src="Geometry dash.png">
+            <div class="game-title">Geometry Dash</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="snow rider 3d" onclick="openGame('Snow rider 3d.html')">
+            <img src="Snow rider 3d.png">
+            <div class="game-title">Snow Rider 3D</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="monkey mart" onclick="openGame('Monkeymart.html')">
+            <img src="Monkeymart.png">
+            <div class="game-title">Monkey Mart</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="fnaf 1" onclick="openGame('Fnaf1.html')">
+            <img src="Fnaf1.png">
+            <div class="game-title">Five Nights At Freddy's 1</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="fnaf 2" onclick="openGame('Fnaf2.html')">
+            <img src="Fnaf2.png">
+            <div class="game-title">Five Nights At Freddy's 2</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="fnaf 3" onclick="openGame('Fnaf3.html')">
+            <img src="Fnaf3.png">
+            <div class="game-title">Five Nights At Freddy's 3</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="fnaf 4" onclick="openGame('Fnaf4.html')">
+            <img src="Fnaf4.png">
+            <div class="game-title">Five Nights At Freddy's 4</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="ragdoll archers" onclick="openGame('Ragdollarchers.html')">
+            <img src="Ragdollarchers.png">
+            <div class="game-title">Ragdoll Archers</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="drive mad" onclick="openGame('Drive mad.html')">
+            <img src="Drive mad.png">
+            <div class="game-title">Drive Mad</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="coreball" onclick="openGame('Coreball.html')">
+            <img src="Coreball.png">
+            <div class="game-title">Coreball</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="paparapa" onclick="openGame('Paparapa.html')">
+            <img src="Paparapa.png">
+            <div class="game-title">Paparapa the Rappa</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="bitlife" onclick="openGame('Bitlife.html')">
+            <img src="Bitlife.png">
+            <div class="game-title">Bitlife</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="bowmasters" onclick="openGame('Bowmasters.html')">
+            <img src="Bowmasters.png">
+            <div class="game-title">Bowmasters</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="doge miner" onclick="openGame('Doge miner.html')">
+            <img src="Doge miner.png">
+            <div class="game-title">Doge Miner</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="elastic man" onclick="openGame('Elastic.html')">
+            <img src="Elastic.png">
+            <div class="game-title">Elastic Man</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="gobble" onclick="openGame('Gobble.html')">
+            <img src="Gobble.png">
+            <div class="game-title">Gobble</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="escape road" onclick="openGame('Escape road.html')">
+            <img src="Escape road.png">
+            <div class="game-title">Escape Road</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="people playground" onclick="openGame('People playground.html')">
+            <img src="People playground.png">
+            <div class="game-title">People Playground</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="pizza tower" onclick="openGame('Pizza tower.html')">
+            <img src="Pizza tower.png">
+            <div class="game-title">Pizza Tower</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="bad parenting" onclick="openGame('Badparenting.html')">
+            <img src="Badparenting.png">
+            <div class="game-title">Bad Parenting</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="that's not my neighbor" onclick="openGame('Notmyneighbor.html')">
+            <img src="Notmyneighbor.png">
+            <div class="game-title">That's Not My Neighbor</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="minecraft 1.8.8" onclick="openGame('Minecraft8.html')">
+            <img src="Minecraft8.png">
+            <div class="game-title">Minecraft 1.8.8</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="adofai" onclick="openGame('Adofai.html')">
+            <img src="Adofai.png">
+            <div class="game-title">A Dance of Fire and Ice</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+
+        <div class="game-card" data-title="undertale" onclick="openGame('Undertale.html')">
+            <img src="Undertale.gif">
+            <div class="game-title">UNDERTALE</div>
+            <div class="fav-star" onclick="toggleFavorite(event,this)">⭐</div>
+        </div>
+    </div>
+</div>
+
+<div id="favs" class="page">
+    <h1>Your Favorites</h1>
+    <p class="subtitle">Games you starred will show up here.</p>
+    <div class="games-grid" id="favGrid"></div>
+</div>
+
+<div id="about" class="page">
+    <h1>Stuff about me lol</h1>
+    <div class="about-box">
+        <b>TERMS OF USE!</b><br><br>
+        Refined Stuffs should <b>NOT</b> be used in school and is for educational purposes only.
+        And you should really focus on studying, but if you do decide to use it during class, welcome (:<br><br>
+        I update very unfrequently.<br>
+        I got inspired by Demon.<br>
+        I'm picky about UI, kinda my whole personality lol.<br>
+        Most games come from GN, random websites, or Truffled (shoutout to them).<br>
+        I do love coding tbh I thought I was gonna make a pretty trash Google Site but yk here I am.<br>
+        All the people at school hate me ): but whatever.<br>
+        I love updating and seeing the site come together, it's so cool to me.<br>
+        You should join the Discord server to stay updated cuz I'm pretty infrequent on updates.<br>
+        I love how my site actually came along.<br>
+        I honestly think you should try making your own site; you can email or add my Discord for help!<br>
+        My email: liamidevlin@outlook.com and my Discord is madzyyyy!<br>
+        Thats honestly all I have lol have fun with my site!<br>
+    </div>
+</div>
+
+<div id="settings" class="page">
+    <h1>Settings</h1>
+    <div class="settings-box">
+        <button class="settings-btn" onclick="openBlank()">Open in about:blank</button>
+    </div>
+</div>
+
+<div id="player" class="page">
+    <h1 id="gameTitle">Game</h1>
+    <div class="player-wrapper">
+        <iframe id="gameFrame"></iframe>
+    </div>
+    <div class="action-row">
+        <button class="action-btn" onclick="fullscreen()">Fullscreen</button>
+        <button class="action-btn" onclick="backToGames()">Back</button>
+    </div>
+</div>
+
+<div class="discord-widget-bottom">
+    <a href="https://discord.gg/tdtHujSCwp" target="_blank">
+        <i class="fa-brands fa-discord"></i>
+        <span>Join the Discord</span>
+    </a>
+</div>
+
+<div class="status-widgets-bottom">
+    <div class="status-widget">
+        <span id="dateDisplay">--</span>
+        <span id="timeDisplay">--:--</span>
+    </div>
+    <div class="status-widget" id="batteryWidget">
+        <i id="batteryIcon" class="fa-solid fa-battery-empty"></i>
+        <span id="batteryLevel">--%</span>
+        <i id="batteryChargingIcon" class="fa-solid fa-bolt" style="display:none;"></i>
+    </div>
+</div>
+
+<div id="shortcuts-modal" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">Edit Refind Shortcuts</h2>
+            <button class="modal-close-btn" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-tabs">
+            <button class="modal-tab-btn active" data-tab="core">Core</button>
+            <button class="modal-tab-btn" data-tab="games">Games</button>
+            <button class="modal-tab-btn" data-tab="extras">Extras</button>
+        </div>
+        <div class="modal-body">
+            <div id="tab-core" class="tab-pane active">
+                <div class="shortcut-item" data-name="Games" data-target="#games">
+                    <div class="icon"><i class="fa-solid fa-gamepad"></i></div>
+                    <span class="name" title="Games page">Games</span>
+                    <button class="add-shortcut-btn">Add shortcut</button>
+                </div>
+                <div class="shortcut-item" data-name="Favorites" data-target="#favs">
+                    <div class="icon"><i class="fa-solid fa-star"></i></div>
+                    <span class="name" title="Favorite games">Favorites</span>
+                    <button class="add-shortcut-btn">Add shortcut</button>
+                </div>
+                <div class="shortcut-item" data-name="Feedback" data-target="#feedbackBox">
+                    <div class="icon"><i class="fa-solid fa-comment-dots"></i></div>
+                    <span class="name" title="Scroll to feedback">Feedback</span>
+                    <button class="add-shortcut-btn">Add shortcut</button>
+                </div>
+                <div class="shortcut-item" data-name="About" data-target="#about">
+                    <div class="icon"><i class="fa-solid fa-circle-info"></i></div>
+                    <span class="name" title="About page">About</span>
+                    <button class="add-shortcut-btn">Add shortcut</button>
+                </div>
+                <div class="shortcut-item" data-name="Settings" data-target="#settings">
+                    <div class="icon"><i class="fa-solid fa-gear"></i></div>
+                    <span class="name" title="Settings">Settings</span>
+                    <button class="add-shortcut-btn">Add shortcut</button>
+                </div>
+            </div>
+            <div id="tab-games" class="tab-pane">
+                <div class="shortcut-item" data-name="Random Game" data-target="random-game">
+                    <div class="icon"><i class="fa-solid fa-shuffle"></i></div>
+                    <span class="name" title="Play a random game">Random Game</span>
+                    <button class="add-shortcut-btn">Add shortcut</button>
+                </div>
+                <div class="shortcut-item" data-name="Minecraft" data-target="game: Minecraft.html">
+                    <div class="icon"><i class="fa-solid fa-cubes"></i></div>
+                    <span class="name" title="Minecraft">Minecraft</span>
+                    <button class="add-shortcut-btn">Add shortcut</button>
+                </div>
+                <div class="shortcut-item" data-name="Slope" data-target="game: Slope.html">
+                    <div class="icon"><i class="fa-solid fa-mountain-sun"></i></div>
+                    <span class="name" title="Slope">Slope</span>
+                    <button class="add-shortcut-btn">Add shortcut</button>
+                </div>
+                <div class="shortcut-item" data-name="Cookie Clicker" data-target="game: cookieclicker.html">
+                    <div class="icon"><i class="fa-solid fa-cookie-bite"></i></div>
+                    <span class="name" title="Cookie Clicker">Cookie Clicker</span>
+                    <button class="add-shortcut-btn">Add shortcut</button>
+                </div>
+                <div class="shortcut-item" data-name="Retro Bowl" data-target="game: Retrobowl.html">
+                    <div class="icon"><i class="fa-solid fa-football"></i></div>
+                    <span class="name" title="Retro Bowl">Retro Bowl</span>
+                    <button class="add-shortcut-btn">Add shortcut</button>
+                </div>
+            </div>
+            <div id="tab-extras" class="tab-pane">
+                <div class="shortcut-item" data-name="Join Discord" data-target="external: https://discord.gg/tdtHujSCwp">
+                    <div class="icon"><i class="fa-brands fa-discord"></i></div>
+                    <span class="name" title="Discord">Discord</span>
+                    <button class="add-shortcut-btn">Add shortcut</button>
+                </div>
+                <div class="shortcut-item" data-name="Home" data-target="refinedstuffsremade.azurewebsites.net/#home">
+                    <div class="icon"><i class="fa-solid fa-house"></i></div>
+                    <span class="name" title="Home">Home</span>
+                    <button class="add-shortcut-btn">Add shortcut</button>
+                </div>
+                <div class="shortcut-item" data-name="Scroll to Top" data-target="scroll-top">
+                    <div class="icon"><i class="fa-solid fa-arrow-up-wide-short"></i></div>
+                    <span class="name" title="Scroll top">Scroll Top</span>
+                    <button class="add-shortcut-btn">Add shortcut</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="warning-toast" class="toast-warning">
+    <i class="fa-solid fa-circle-exclamation"></i>
+    <span>Limit reached! Max 8 shortcuts.</span>
+</div>
+
+<div id="context-menu" class="context-menu">
+    <button id="context-delete-btn" class="context-menu-btn">
+        <i class="fas fa-trash-can"></i>
+        <span>Delete Shortcut</span>
+    </button>
+</div>
+
+<script>
+window.addEventListener("load",function(){
+    setTimeout(function(){
+        var l=document.getElementById("loader");
+        l.style.opacity="0";
+        l.style.transition="0.5s";
+        setTimeout(function(){l.remove();},500);
+    },700);
+});
+
+function route(){
+    var hash=location.hash||"#home";
+    var pageId=hash.replace("#","")||"home";
+    var pages=document.querySelectorAll(".page");
+    pages.forEach(function(p){p.classList.remove("active");});
+    var navLinks=document.querySelectorAll(".top-dock a");
+    navLinks.forEach(function(a){a.classList.remove("active");});
+    var page=document.getElementById(pageId);
+    if(page)page.classList.add("active");
+    var nav=document.getElementById("nav-"+pageId);
+    if(nav)nav.classList.add("active");
+    if(pageId!=="player"){
+        var frame=document.getElementById("gameFrame");
+        if(frame)frame.src="";
+    }
+}
+window.addEventListener("hashchange",route);
+if(!location.hash)location.hash="#home";
+route();
+
+function randomGame(){
+    var cards=[].slice.call(document.querySelectorAll("#gameGrid .game-card")).filter(function(c){
+        return c.hasAttribute("onclick")&&!c.classList.contains("random");
+    });
+    if(cards.length===0)return;
+    var pick=cards[Math.floor(Math.random()*cards.length)];
+    var onclickValue=pick.getAttribute("onclick");
+    if(!onclickValue)return;
+    var match=onclickValue.match(/openGame\\(['"](.+?)['"]\\)/);
+    if(!match)return;
+    openGame(match[1]);
+}
+function openGame(url){
+    var frame=document.getElementById("gameFrame");
+    frame.src=url;
+    var title="Game";
+    if(url.indexOf("Undertale")!==-1)title="Undertale";
+    else if(url.indexOf("Adofai")!==-1)title="A Dance of Fire and Ice";
+    else if(url.indexOf("Minecraft8")!==-1)title="Minecraft 1.8.8";
+    else if(url.indexOf("Notmyneighbor")!==-1)title="That's Not My Neighbor";
+    else if(url.indexOf("Badparenting")!==-1)title="Bad Parenting";
+    else if(url.indexOf("Pizza")!==-1)title="Pizza Tower";
+    else if(url.indexOf("People")!==-1)title="People Playground";
+    else if(url.indexOf("Escape")!==-1)title="Escape Road";
+    else if(url.indexOf("Gobble")!==-1)title="Gobble";
+    else if(url.indexOf("Elastic")!==-1)title="Elastic Man";
+    else if(url.indexOf("Doge")!==-1)title="Doge Miner";
+    else if(url.indexOf("Bowmasters")!==-1)title="Bowmasters";
+    else if(url.indexOf("Bitlife")!==-1)title="Bitlife";
+    else if(url.indexOf("Paparapa")!==-1)title="Paparapa the Rappa";
+    else if(url.indexOf("Coreball")!==-1)title="Coreball";
+    else if(url.indexOf("Drive mad")!==-1)title="Drive Mad";
+    else if(url.indexOf("Ragdollarchers")!==-1)title="Ragdoll Archers";
+    else if(url.indexOf("Fnaf4")!==-1)title="Five Nights At Freddy's 4";
+    else if(url.indexOf("Fnaf3")!==-1)title="Five Nights At Freddy's 3";
+    else if(url.indexOf("Fnaf2")!==-1)title="Five Nights At Freddy's 2";
+    else if(url.indexOf("Fnaf1")!==-1)title="Five Nights At Freddy's 1";
+    else if(url.indexOf("Monkeymart")!==-1)title="Monkey Mart";
+    else if(url.indexOf("Snow")!==-1)title="Snow Rider 3D";
+    else if(url.indexOf("Granny3")!==-1)title="Granny 3";
+    else if(url.indexOf("Granny2")!==-1)title="Granny 2";
+    else if(url.indexOf("Hollow")!==-1)title="Hollow Knight";
+    else if(url.indexOf("Cluster")!==-1)title="Cluster Rush";
+    else if(url.indexOf("Ragdollhit")!==-1)title="Ragdoll Hit";
+    else if(url.indexOf("Badmonday")!==-1)title="Bad Time Simulator";
+    else if(url.indexOf("Idleminer")!==-1)title="Idle Miner Empire";
+    else if(url.indexOf("idlr")!==-1)title="Idle Breakout";
+    else if(url.indexOf("oVo3")!==-1)title="OvO 3";
+    else if(url.indexOf("OvO 2")!==-1)title="OvO 2";
+    else if(url.indexOf("OVO")!==-1)title="OvO";
+    else if(url.indexOf("Blockblast")!==-1)title="Block Blast";
+    else if(url.indexOf("Capybaraclicker")!==-1)title="Capybara Clicker";
+    else if(url.indexOf("Brotato")!==-1)title="Brotato";
+    else if(url.indexOf("Retrobowl")!==-1)title="Retro Bowl";
+    else if(url.indexOf("cookieclicker")!==-1)title="Cookie Clicker";
+    else if(url.indexOf("Slope")!==-1)title="Slope";
+    else if(url.indexOf("granny.html")!==-1)title="Granny";
+    else if(url.indexOf("Blood")!==-1)title="Bloodmoney";
+    else if(url.indexOf("burrito")!==-1)title="Burrito";
+    else if(url.indexOf("Crazycattle3d")!==-1)title="Crazy Cattle 3D";
+    else if(url.indexOf("Basketrandom")!==-1)title="Basketrandom";
+    else if(url.indexOf("Boxingrandom")!==-1)title="Boxing Random";
+    else if(url.indexOf("Basketbros")!==-1)title="Basketbros";
+    else if(url.indexOf("Footballbros")!==-1)title="Footballbros";
+    else if(url.indexOf("Minecraft.html")!==-1)title="Minecraft";
+    document.getElementById("gameTitle").innerText=title;
+    location.hash="#player";
+}
+function backToGames(){
+    location.hash="#games";
+}
+function fullscreen(){
+    var frame=document.getElementById("gameFrame");
+    if(frame.requestFullscreen)frame.requestFullscreen();
+}
+function filterGames(){
+    var q=document.getElementById("gameSearch").value.toLowerCase();
+    var cards=document.querySelectorAll("#gameGrid .game-card");
+    cards.forEach(function(card){
+        if(card.classList.contains("random")){
+            card.style.display="";
+            return;
+        }
+        var title=(card.dataset.title||"").toLowerCase();
+        card.style.display=title.indexOf(q)!==-1?"":"none";
+    });
+}
+var originalOrder=[];
+window.addEventListener("load",function(){
+    var grid=document.getElementById("gameGrid");
+    originalOrder=[].slice.call(grid.children);
+});
+function sortGames(){
+    var mode=document.getElementById("sortSelect").value;
+    var grid=document.getElementById("gameGrid");
+    var cards=[].slice.call(grid.children);
+    var randomCard=cards.shift();
+    if(mode==="atoz"){
+        cards.sort(function(a,b){
+            return(a.dataset.title||"").localeCompare(b.dataset.title||"");
+        });
+    }else if(mode==="ztoa"){
+        cards.sort(function(a,b){
+            return(b.dataset.title||"").localeCompare(a.dataset.title||"");
+        });
+    }else{
+        cards=originalOrder.filter(function(el){return el!==randomCard;});
+    }
+    grid.innerHTML="";
+    if(randomCard)grid.appendChild(randomCard);
+    cards.forEach(function(c){grid.appendChild(c);});
+}
+function openBlank(){
+    var win=window.open("about:blank","_blank");
+    if(!win)return;
+    win.document.write(document.documentElement.outerHTML);
+    win.document.close();
+}
+</script>
+
+<script>
+var fbType="Feedback";
+document.getElementById("fb-feedback").onclick=function(){
+    fbType="Feedback";
+    setActiveFb("fb-feedback");
+};
+document.getElementById("fb-request").onclick=function(){
+    fbType="Game Request";
+    setActiveFb("fb-request");
+};
+function setActiveFb(id){
+    document.querySelectorAll(".fb-option").forEach(function(b){b.classList.remove("active");});
+    document.getElementById(id).classList.add("active");
+}
+var fbRating=0;
+document.getElementById("fb-stars").innerHTML=Array.from({length:5}).map(function(_,i){
+    return'<span data-star="'+(i+1)+'">☆</span>';
+}).join("");
+document.querySelectorAll("#fb-stars span").forEach(function(star){
+    star.onclick=function(){
+        fbRating=Number(star.dataset.star);
+        updateStars();
+    };
+});
+function updateStars(){
+    document.querySelectorAll("#fb-stars span").forEach(function(star){
+        star.innerText=Number(star.dataset.star)<=fbRating?"★":"☆";
+    });
+}
+function sendFeedback(){
+    var email=document.getElementById("fb-email").value;
+    var msg=document.getElementById("fb-msg").value;
+    if(!msg){
+        alert("Please enter a message.");
+        return;
+    }
+    fetch("https://discord.com/api/webhooks/1444188837038395424/gL_S_Bn5-OhzB0M7sQ4hNWwXLKXv1ZyK0DIngUcKQurF7ce-5Yp3Qs8GpBmp1nwMMBmk",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+            content:"**📩 New Feedback Submitted**\n\n"+
+                "**Email:** "+(email||"None")+"\n"+
+                "**Type:** "+fbType+"\n"+
+                "**Rating:** "+(fbRating||"None")+" ⭐\n\n"+
+                "**Message:**\n"+msg
+        })
+    }).catch(function(){});
+    alert("Feedback sent!");
+    document.getElementById("fb-msg").value="";
+}
+
+var userIcon=document.querySelector(".user-icon");
+var userDropdown=document.querySelector(".user-dropdown");
+userIcon.addEventListener("click",function(e){
+    e.stopPropagation();
+    userDropdown.classList.toggle("show");
+});
+document.addEventListener("click",function(){
+    userDropdown.classList.remove("show");
+});
+
+var favorites=JSON.parse(localStorage.getItem("favorites")||"[]");
+function toggleFavorite(event,el){
+    event.stopPropagation();
+    var card=el.closest(".game-card");
+    var title=card.dataset.title;
+    var onclickValue=card.getAttribute("onclick");
+    var match=onclickValue&&onclickValue.match(/openGame\\(['"](.+?)['"]\\)/);
+    if(!match)return;
+    var file=match[1];
+    var game={title:title,file:file};
+    var index=favorites.findIndex(function(g){return g.title===title;});
+    if(index===-1){
+        favorites.push(game);
+        el.classList.add("active");
+    }else{
+        favorites.splice(index,1);
+        el.classList.remove("active");
+    }
+    localStorage.setItem("favorites",JSON.stringify(favorites));
+    updateFavoriteDropdown();
+    updateFavoriteGrid();
+}
+function updateFavoriteDropdown(){
+    var list=document.getElementById("favoriteList");
+    if(!list)return;
+    if(favorites.length===0){
+        list.innerHTML="No favorites yet";
+        return;
+    }
+    list.innerHTML=favorites.map(function(g){
+        return'<div class="fav-item" onclick="openGame(\\''+g.file+'\\')">⭐ '+g.title+"</div>";
+    }).join("");
+}
+function updateFavoriteGrid(){
+    var grid=document.getElementById("favGrid");
+    if(!grid)return;
+    if(favorites.length===0){
+        grid.innerHTML="";
+        return;
+    }
+    var allCards=[].slice.call(document.querySelectorAll("#gameGrid .game-card")).filter(function(c){return !c.classList.contains("random");});
+    grid.innerHTML="";
+    favorites.forEach(function(fav){
+        var srcCard=allCards.find(function(c){return c.dataset.title===fav.title;});
+        if(srcCard){
+            var clone=srcCard.cloneNode(true);
+            var star=clone.querySelector(".fav-star");
+            if(star){
+                star.setAttribute("onclick","toggleFavorite(event,this)");
+                if(favorites.some(function(g){return g.title===fav.title;})){
+                    star.classList.add("active");
+                }
+            }
+            grid.appendChild(clone);
+        }
+    });
+}
+window.addEventListener("load",function(){
+    document.querySelectorAll("#gameGrid .game-card").forEach(function(card){
+        if(card.classList.contains("random"))return;
+        var title=card.dataset.title;
+        var star=card.querySelector(".fav-star");
+        if(!star)return;
+        if(favorites.some(function(g){return g.title===title;})){
+            star.classList.add("active");
+        }
+    });
+    updateFavoriteDropdown();
+    updateFavoriteGrid();
+});
+
+var favToggle=document.getElementById("favToggle");
+var favDropdown=document.getElementById("favoriteDropdown");
+favToggle.addEventListener("click",function(e){
+    e.stopPropagation();
+    favDropdown.classList.toggle("show");
+});
+
+var slideLines=[
+    "welcome back gamer",
+    "your teacher definitely wouldn't like this",
+    "gaming >>> studying",
+    "chromebook warriors stay winning",
+    "this ui is actually kinda fire"
+];
+var sIndex=0;
+var slideBox=document.getElementById("slideText");
+function slideMsg(){
+    slideBox.style.opacity="0";
+    slideBox.style.transform="translateY(8px)";
+    setTimeout(function(){
+        slideBox.innerText=slideLines[sIndex];
+        slideBox.style.opacity="1";
+        slideBox.style.transform="translateY(0)";
+        sIndex=(sIndex+1)%slideLines.length;
+    },300);
+}
+slideMsg();
+setInterval(slideMsg,3500);
+</script>
+
+<script>
+var shortcutGrid=document.getElementById("shortcutGrid");
+var addCard=document.getElementById("addShortcutCard");
+var shortcutsModal=document.getElementById("shortcuts-modal");
+var closeModalBtn=document.getElementById("closeModalBtn");
+var toast=document.getElementById("warning-toast");
+var contextMenu=document.getElementById("context-menu");
+var contextDeleteBtn=document.getElementById("context-delete-btn");
+var currentShortcutIndex=null;
+var maxShortcuts=8;
+var shortcutStorageKey="rsShortcuts";
+
+var defaultShortcuts=[
+    {name:"Games",icon:'<i class="fa-solid fa-gamepad"></i>',target:"refinedstuffs.azurewebsites.net/#games"},
+    {name:"Favorites",icon:'<i class="fa-solid fa-star"></i>',target:"#favs"},
+    {name:"Feedback",icon:'<i class="fa-solid fa-comment-dots"></i>',target:"#feedbackBox"},
+    {name:"Discord",icon:'<i class="fa-brands fa-discord"></i>',target:"external: https://discord.gg/3UCAnqaCcb"}
+];
+var userShortcuts=[];
+function loadShortcuts(){
+    var stored=localStorage.getItem(shortcutStorageKey);
+    if(stored){
+        try{
+            userShortcuts=JSON.parse(stored);
+        }catch(e){
+            userShortcuts=defaultShortcuts.slice();
+        }
+    }else{
+        userShortcuts=defaultShortcuts.slice();
+    }
+    renderShortcuts();
+}
+function saveShortcuts(){
+    localStorage.setItem(shortcutStorageKey,JSON.stringify(userShortcuts));
+}
+function renderShortcuts(){
+    var items=[].slice.call(shortcutGrid.querySelectorAll(".shortcut-card")).filter(function(c){return c!==addCard;});
+    items.forEach(function(el){el.remove();});
+    userShortcuts.forEach(function(item,i){
+        var card=document.createElement("div");
+        card.className="shortcut-card";
+        card.setAttribute("data-index",String(i));
+        card.setAttribute("data-target",item.target);
+        card.innerHTML='<button class="edit-shortcut-btn"><i class="fa-solid fa-pen"></i></button><div class="shortcut-icon">'+item.icon+'</div><div class="shortcut-name">'+item.name+"</div>";
+        shortcutGrid.insertBefore(card,addCard);
+    });
+}
+function openShortcutsModal(){
+    shortcutsModal.classList.add("visible");
+}
+function closeShortcutsModal(){
+    shortcutsModal.classList.remove("visible");
+}
+addCard.addEventListener("click",function(){
+    openShortcutsModal();
+});
+closeModalBtn.addEventListener("click",function(){
+    closeShortcutsModal();
+});
+shortcutsModal.addEventListener("click",function(e){
+    if(e.target===shortcutsModal)closeShortcutsModal();
+});
+var toastTimeout;
+function showToast(){
+    toast.classList.add("show");
+    clearTimeout(toastTimeout);
+    toastTimeout=setTimeout(function(){toast.classList.remove("show");},2800);
+}
+document.querySelectorAll(".add-shortcut-btn").forEach(function(btn){
+    btn.addEventListener("click",function(){
+        if(userShortcuts.length>=maxShortcuts){
+            showToast();
+            return;
+        }
+        var item=btn.closest(".shortcut-item");
+        var name=item.getAttribute("data-name");
+        var target=item.getAttribute("data-target");
+        var icon=item.querySelector(".icon").innerHTML;
+        userShortcuts.push({name:name,target:target,icon:icon});
+        saveShortcuts();
+        renderShortcuts();
+        closeShortcutsModal();
+    });
+});
+shortcutGrid.addEventListener("click",function(e){
+    var editBtn=e.target.closest(".edit-shortcut-btn");
+    if(editBtn){
+        e.preventDefault();
+        e.stopPropagation();
+        var card=editBtn.closest(".shortcut-card");
+        currentShortcutIndex=parseInt(card.getAttribute("data-index")||"-1",10);
+        if(isNaN(currentShortcutIndex))return;
+        var rect=editBtn.getBoundingClientRect();
+        contextMenu.style.display="flex";
+        contextMenu.style.left=rect.left+"px";
+        contextMenu.style.top=(rect.bottom+4)+"px";
+        return;
+    }
+    var card=e.target.closest(".shortcut-card");
+    if(card&&card!==addCard){
+        var target=card.getAttribute("data-target");
+        handleShortcutTarget(target);
+    }
+});
+contextDeleteBtn.addEventListener("click",function(){
+    if(currentShortcutIndex===null)return;
+    if(currentShortcutIndex>=0&&currentShortcutIndex<userShortcuts.length){
+        userShortcuts.splice(currentShortcutIndex,1);
+        saveShortcuts();
+        renderShortcuts();
+    }
+    contextMenu.style.display="none";
+    currentShortcutIndex=null;
+});
+window.addEventListener("click",function(e){
+    if(!e.target.closest(".context-menu"))contextMenu.style.display="none";
+});
+function handleShortcutTarget(target){
+    if(!target)return;
+    if(target.indexOf("game: ")===0){
+        var file=target.replace("game: ","").trim();
+        location.hash="#games";
+        setTimeout(function(){openGame(file);},250);
+        return;
+    }
+    if(target==="random-game"){
+        location.hash="#games";
+        setTimeout(function(){randomGame();},250);
+        return;
+    }
+    if(target==="scroll-top"){
+        window.scrollTo({top:0,behavior:"smooth"});
+        return;
+    }
+    if(target==="#feedbackBox"){
+        location.hash="#home";
+        setTimeout(function(){
+            var box=document.getElementById("feedbackBox");
+            if(box)box.scrollIntoView({behavior:"smooth",block:"center"});
+        },250);
+        return;
+    }
+    if(target.indexOf("external: ")===0){
+        var url=target.replace("external: ","").trim();
+        window.open(url,"_blank");
+        return;
+    }
+    if(target.charAt(0)==="#"){
+        location.hash=target;
+        return;
+    }
+}
+var tabButtons=document.querySelectorAll(".modal-tab-btn");
+var tabPanes=document.querySelectorAll(".tab-pane");
+tabButtons.forEach(function(btn){
+    btn.addEventListener("click",function(){
+        tabButtons.forEach(function(b){b.classList.remove("active");});
+        tabPanes.forEach(function(p){p.classList.remove("active");});
+        btn.classList.add("active");
+        var pane=document.getElementById("tab-"+btn.dataset.tab);
+        if(pane)pane.classList.add("active");
+    });
+});
+loadShortcuts();
+</script>
+
+<script>
+function updateDateTime(){
+    var now=new Date();
+    var dateOptions={month:"short",day:"numeric"};
+    var dateEl=document.getElementById("dateDisplay");
+    if(dateEl)dateEl.textContent=now.toLocaleDateString("en-US",dateOptions);
+    var timeOptions={hour:"numeric",minute:"numeric",hour12:true};
+    var timeEl=document.getElementById("timeDisplay");
+    if(timeEl)timeEl.textContent=now.toLocaleTimeString("en-US",timeOptions);
+}
+updateDateTime();
+setInterval(updateDateTime,1000);
+async function updateBatteryStatus(){
+    var widget=document.getElementById("batteryWidget");
+    if(!widget)return;
+    if("getBattery" in navigator){
+        try{
+            var battery=await navigator.getBattery();
+            var updateAll=function(){
+                var level=Math.round(battery.level*100);
+                var batteryLevel=document.getElementById("batteryLevel");
+                var batteryChargingIcon=document.getElementById("batteryChargingIcon");
+                var batteryIcon=document.getElementById("batteryIcon");
+                if(batteryLevel)batteryLevel.textContent=level+"%";
+                if(batteryChargingIcon)batteryChargingIcon.style.display=battery.charging?"inline-block":"none";
+                if(batteryIcon){
+                    if(battery.charging)batteryIcon.className="fa-solid fa-battery-full";
+                    else if(level>85)batteryIcon.className="fa-solid fa-battery-full";
+                    else if(level>60)batteryIcon.className="fa-solid fa-battery-three-quarters";
+                    else if(level>35)batteryIcon.className="fa-solid fa-battery-half";
+                    else if(level>10)batteryIcon.className="fa-solid fa-battery-quarter";
+                    else batteryIcon.className="fa-solid fa-battery-empty";
+                }
+            };
+            updateAll();
+            battery.addEventListener("levelchange",updateAll);
+            battery.addEventListener("chargingchange",updateAll);
+        }catch(e){
+            widget.style.display="none";
+        }
+    }else{
+        widget.style.display="none";
+    }
+}
+updateBatteryStatus();
+</script>
+
+<script>
+var canvas=document.getElementById("particle-canvas");
+var ctx=canvas.getContext("2d");
+var width,height;
+var particles=[];
+var mouse={x:null,y:null};
+var interactionRadius=140;
+window.addEventListener("mousemove",function(e){
+    mouse.x=e.clientX;
+    mouse.y=e.clientY;
+});
+window.addEventListener("mouseout",function(){
+    mouse.x=null;
+    mouse.y=null;
+});
+function resizeParticles(){
+    width=window.innerWidth;
+    height=window.innerHeight;
+    canvas.width=width;
+    canvas.height=height;
+}
+window.addEventListener("resize",resizeParticles);
+resizeParticles();
+function Particle(){
+    this.reset();
+    this.baseAlpha=Math.random()*0.5+0.15;
+}
+Particle.prototype.reset=function(){
+    this.x=Math.random()*width;
+    this.y=Math.random()*height;
+    this.baseSize=Math.random()*2+0.5;
+    this.speedX=(Math.random()-0.5)*0.4;
+    this.speedY=(Math.random()-0.5)*0.4;
+};
+Particle.prototype.update=function(){
+    this.x+=this.speedX;
+    this.y+=this.speedY;
+    if(this.x>width)this.x=0;
+    if(this.x<0)this.x=width;
+    if(this.y>height)this.y=0;
+    if(this.y<0)this.y=height;
+};
+Particle.prototype.draw=function(){
+    var alpha=this.baseAlpha;
+    var size=this.baseSize;
+    if(mouse.x!==null){
+        var dx=mouse.x-this.x;
+        var dy=mouse.y-this.y;
+        var dist=Math.sqrt(dx*dx+dy*dy);
+        if(dist<interactionRadius){
+            var intensity=1-dist/interactionRadius;
+            alpha=this.baseAlpha+(0.7*this.baseAlpha*intensity);
+            size=this.baseSize+this.baseSize*0.9*intensity;
+        }
+    }
+    ctx.fillStyle="rgba(255,255,255,"+alpha+")";
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,size,0,Math.PI*2);
+    ctx.fill();
+};
+function initParticles(){
+    particles=[];
+    var count=700;
+    for(var i=0;i<count;i++){
+        particles.push(new Particle());
+    }
+}
+function animateParticles(){
+    ctx.clearRect(0,0,width,height);
+    particles.forEach(function(p){
+        p.update();
+        p.draw();
+    });
+    requestAnimationFrame(animateParticles);
+}
+initParticles();
+animateParticles();
+function goToSection(section){
+    showPage(section); 
+    window.scrollTo(0,0);
+}
+
+</script>
+
+</body>
+</html>
